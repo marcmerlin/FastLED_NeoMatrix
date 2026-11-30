@@ -56,6 +56,13 @@ public:
 
   void show();
   void setBrightness(int b) { FastLED.setBrightness(b); };
+  uint16_t backend_fps() const override { return _backend_fps; }
+
+private:
+  uint16_t _backend_fps = 0;
+  uint32_t _last_frame_count_time = 0;
+  uint32_t _frame_cnt = 0;
+  uint32_t _show_us_sum = 0;
 };
 
 #endif // _FASTLED_NEOMATRIX_H_

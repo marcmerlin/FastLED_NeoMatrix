@@ -59,6 +59,7 @@ FastLED_NeoMatrix::FastLED_NeoMatrix(CRGB *leds, uint16_t mW, uint16_t mH,
 void FastLED_NeoMatrix::show() {
   Framebuffer_GFX::showfps();
   if (_show) { _show(); return; };
+  uint32_t t0 = micros();
   #ifdef ESP8266
 // Disable watchdog interrupt so that it does not trigger in the middle of
 // updates. and break timing of pixels, causing random corruption on interval
@@ -69,6 +70,27 @@ void FastLED_NeoMatrix::show() {
 #ifdef ESP8266
     ESP.wdtEnable(1000);
 #endif
+  uint32_t dt_us = micros() - t0;
+
+  uint32_t now = millis();
+  if (_last_frame_count_time == 0) {
+    _last_frame_count_time = now;
+    _frame_cnt = 0;
+    _show_us_sum = 0;
+    return;
+  }
+  _frame_cnt++;
+  _show_us_sum += dt_us;
+  uint32_t time_diff = now - _last_frame_count_time;
+  if (time_diff >= 1000) {
+    if (_show_us_sum > 0) {
+      uint64_t fps = ((uint64_t)_frame_cnt * 1000000ULL) / _show_us_sum;
+      _backend_fps = (fps > 65535ULL) ? 65535 : (uint16_t)fps;
+    }
+    _frame_cnt = 0;
+    _show_us_sum = 0;
+    _last_frame_count_time = now;
+  }
 }
 
 
